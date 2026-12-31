@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+from pathlib import Path
 
 import aiosqlite
 from aiogram import Bot, Dispatcher, F, Router
@@ -26,7 +27,8 @@ try:
 except (KeyError, ValueError) as exc:
     raise RuntimeError("Set ADMIN_ID to the Telegram numeric ID of the administrator.") from exc
 
-DATABASE_PATH = "applications.db"
+DATA_DIR = Path(os.getenv("DATA_DIR", "/data" if Path("/data").is_dir() else "."))
+DATABASE_PATH = str(DATA_DIR / "applications.db")
 MAX_ANSWER_LENGTH = 500
 
 router = Router()
@@ -39,6 +41,7 @@ class ApplicationForm(StatesGroup):
 
 
 async def init_database() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     async with aiosqlite.connect(DATABASE_PATH) as db:
         await db.execute("PRAGMA journal_mode=WAL")
         await db.execute(
