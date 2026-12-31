@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import os
-from html import escape
 
 import aiosqlite
 from aiogram import Bot, Dispatcher, F, Router
@@ -300,15 +299,21 @@ async def decide_application(callback: CallbackQuery, bot: Bot) -> None:
         return
 
     decision_text = "одобрена" if status == "approved" else "отклонена"
-    if callback.message:
-        await callback.message.edit_reply_markup(reply_markup=None)
-    await callback.answer(f"Анкета {decision_text}.")
-
+    notification_failed = False
     try:
         await bot.send_message(user_id, f"Решение по вашей анкете KanaeFlood: она {decision_text}.")
     except TelegramAPIError:
         logger.exception("Could not notify user %s about application %s", user_id, application_id)
-        await callback.answer("Решение сохранено, но уведомление пользователю не доставлено.", show_alert=True)
+        notification_failed = True
+
+    if callback.message:
+        await callback.message.edit_reply_markup(reply_markup=None)
+    if notification_failed:
+        await callback.answer(
+            "Решение сохранено, но уведомление пользователю не доставлено.", show_alert=True
+        )
+    else:
+        await callback.answer(f"Анкета {decision_text}.")
 
 
 async def main() -> None:
