@@ -30,6 +30,7 @@ except (KeyError, ValueError) as exc:
 DATA_DIR = Path(os.getenv("DATA_DIR", "/data" if Path("/data").is_dir() else "."))
 DATABASE_PATH = str(DATA_DIR / "applications.db")
 MAX_ANSWER_LENGTH = 500
+WEBSITE_URL = "https://nimble-kanae-flood-hub.base44.app"
 
 router = Router()
 
@@ -151,7 +152,10 @@ async def start(message: Message, state: FSMContext) -> None:
         "Привет! Это бот анкет KanaeFlood.\n\n"
         "/anketa — заполнить анкету\n"
         "/myanketa — узнать статус последней анкеты\n"
-        "/cancel — отменить заполнение"
+        "/cancel — отменить заполнение",
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="Перейти на сайт", url=WEBSITE_URL)]]
+        ),
     )
 
 
